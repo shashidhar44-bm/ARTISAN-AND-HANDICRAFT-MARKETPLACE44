@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if product else 'Add' }} Product | CraftConnect{% endblock %}
+{% block content %}
+<section class="form-card wide">
+  <h1>{{ 'Edit product' if product else 'Add a product' }}</h1>
+  <form method="post" enctype="multipart/form-data">
+    <label>Product name</label><input name="name" value="{{ product.name if product else '' }}" required>
+    <label>Description</label><textarea name="description" rows="4" required>{{ product.description if product else '' }}</textarea>
+    <div class="two-fields">
+      <div><label>Price (₹)</label><input type="number" name="price" min="0" step="0.01" value="{{ product.price if product else '' }}" required></div>
+      <div><label>Category</label><input name="category" placeholder="e.g. Pottery, Textiles" value="{{ product.category if product else '' }}" required></div>
+    </div>
+    <label>Product image (PNG, JPG, GIF, WEBP)</label><input type="file" name="image" accept=".png,.jpg,.jpeg,.gif,.webp">
+    <label>Optional 3D model (GLB, GLTF, OBJ, STL)</label><input type="file" name="model" accept=".glb,.gltf,.obj,.stl">
+    <p class="muted">Leave upload fields empty to keep existing files while editing.</p>
+    <button class="button full" type="submit">Save product</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Login | CraftConnect{% endblock %}
+{% block content %}
+<section class="form-card">
+  <h1>Welcome back</h1><p>Log in to manage your artisan shop.</p>
+  <form method="post">
+    <label>Email</label><input type="email" name="email" required>
+    <label>Password</label><input type="password" name="password" required>
+    <button class="button full" type="submit">Login</button>
+  </form>
+  <p class="form-foot">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

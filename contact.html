@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Contact | CraftConnect{% endblock %}
+{% block content %}
+<section class="form-card">
+  <h1>Contact us</h1><p>Have a question? Send our team a message.</p>
+  <form method="post">
+    <label>Your name</label><input name="name" required>
+    <label>Email</label><input type="email" name="email" required>
+    <label>Message</label><textarea name="message" rows="5" required></textarea>
+    <button class="button full" type="submit">Send message</button>
+  </form>
+</section>
+{% endblock %}

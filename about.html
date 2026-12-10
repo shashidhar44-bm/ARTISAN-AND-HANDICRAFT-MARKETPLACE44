@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}About Us — CraftConnect{% endblock %}
+{% block content %}
+<section class="about-page">
+  <div class="about-container">
+    <header class="about-heading">
+      <span class="about-badge">Our Sacred Purpose</span>
+      <h1>Preserving Centuries of Living Art</h1>
+      <p>CraftConnect is born from an urgent realization: India’s traditional handicraft knowledge is humanity’s invaluable heritage, but rural artisans often lack fair market access.</p>
+      <div class="about-divider">🪷</div>
+    </header>
+
+    <div class="about-story">
+      <div>
+        <h2>From Potter’s Wheel to Global Consciousness</h2>
+        <p>In village workshops across Rajasthan, Varanasi, Kashmir, Majuli, and Thanjavur, master artisans have carried generational skills for centuries. They know the exact temperature to bake terracotta, the rhythm of pit-looms for pure zari weaves, and the geometry of brass lost-wax casting.</p>
+        <p>Yet for decades, complex middlemen networks squeezed rural makers, leaving young artisans with little incentive to continue ancestral crafts. CraftConnect changes that equation through direct, technology-empowered commerce.</p>
+        <div class="about-stats">
+          <div class="about-stat"><strong>{{ artisan_count }}+</strong><span>Partner Artisans</span></div>
+          <div class="about-stat"><strong>{{ product_count }}+</strong><span>Curated Crafts</span></div>
+          <div class="about-stat"><strong>100%</strong><span>Plastic-Free</span></div>
+        </div>
+      </div>
+      <div class="about-photo">
+        <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1000&q=80" alt="Traditional Indian pottery and handicraft">
+      </div>
+    </div>
+
+    <section class="about-charter">
+      <header>
+        <span class="about-badge">The CraftConnect Charter</span>
+        <h2>Our Uncompromising Promises</h2>
+        <p>Every transaction on CraftConnect is governed by four ethical pillars.</p>
+      </header>
+      <div class="about-pillars">
+        <article class="about-pillar">
+          <span class="pillar-icon">⚖️</span>
+          <h3>Direct Fair Compensation</h3>
+          <p>No predatory markups. Artisans set their own prices based on skill, labor, and heritage materials.</p>
+        </article>
+        <article class="about-pillar">
+          <span class="pillar-icon">🌀</span>
+          <h3>Digital 3D Archiving</h3>
+          <p>We document traditional crafts into interactive 3D models to preserve physical forms in the digital age.</p>
+        </article>
+        <article class="about-pillar">
+          <span class="pillar-icon">🌿</span>
+          <h3>Ecological Stewardship</h3>
+          <p>Zero non-biodegradable packing material. We use unbleached cotton, jute cords, and recyclable cartons.</p>
+        </article>
+        <article class="about-pillar">
+          <span class="pillar-icon">🤝</span>
+          <h3>Women Weavers Support</h3>
+          <p>Over 60% of our registered artisan cooperatives are women-led self-help groups in rural India.</p>
+        </article>
+      </div>
+    </section>
+  </div>
+</section>
+{% endblock %}

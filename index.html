@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Marketplace | CraftConnect{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">HANDMADE WITH HEART</p>
+  <h1>Discover something <span>beautifully unique.</span></h1>
+  <p>Explore handmade crafts and support talented local artisans.</p>
+  <a class="button" href="{{ url_for('register') }}">Start selling</a>
+</section>
+<form class="filters" method="get">
+  <input type="search" name="q" placeholder="Search crafts..." value="{{ q }}">
+  <select name="category">
+    <option value="">All categories</option>
+    {% for item in categories %}
+      <option value="{{ item.category }}" {% if selected_category == item.category %}selected{% endif %}>{{ item.category }}</option>
+    {% endfor %}
+  </select>
+  <button class="button" type="submit">Search</button>
+</form>
+<div class="section-heading"><h2>Featured handmade products</h2><span>{{ products|length }} products</span></div>
+<div class="product-grid">
+  {% for product in products %}
+    <article class="product-card">
+      {% if product.image %}
+        <img src="{{ url_for('static', filename='uploads/' + product.image) }}" alt="{{ product.name }}">
+      {% else %}
+        <div class="placeholder">Handmade craft</div>
+      {% endif %}
+      <div class="product-info">
+        <small>{{ product.category }} · By {{ product.seller }}</small>
+        <h3><a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+        <p class="price">₹{{ '%.2f'|format(product.price) }}</p>
+        <a class="text-link" href="{{ url_for('product_detail', product_id=product.id) }}">View details →</a>
+      </div>
+    </article>
+  {% else %}
+    <p class="empty-state">No products yet. Register and add the first handmade product!</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | CraftConnect{% endblock %}
+{% block content %}
+<div class="section-heading dashboard-heading">
+  <div><p class="eyebrow">YOUR WORKSPACE</p><h1>Hello, {{ session.get('user_name') }}!</h1><p>Manage your products and contacts.</p></div>
+  <a class="button" href="{{ url_for('product_form') }}">＋ Add product</a>
+</div>
+<section class="panel">
+  <h2>My products</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Product</th><th>Price</th><th>Category</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for product in products %}
+      <tr><td>{{ product.name }}</td><td>₹{{ '%.2f'|format(product.price) }}</td><td>{{ product.category }}</td>
+      <td class="actions"><a href="{{ url_for('product_form', product_id=product.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('delete_product', product_id=product.id) }}" onsubmit="return confirm('Delete this product?')">
+        <button class="danger-link" type="submit">Delete</button>
+      </form></td></tr>
+    {% else %}<tr><td colspan="4">You have not added any products yet.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
+<section class="panel">
+  <h2>My contacts</h2>
+  <form class="inline-form" method="post" action="{{ url_for('add_contact') }}">
+    <input name="contact_name" placeholder="Contact name" required>
+    <input name="phone" placeholder="Phone number">
+    <input type="email" name="email" placeholder="Email">
+    <button class="button" type="submit">Add contact</button>
+  </form>
+  <div class="contact-list">
+  {% for contact in contacts %}
+    <div class="contact-row"><div><strong>{{ contact.contact_name }}</strong><small>{{ contact.phone or '' }} {{ contact.email or '' }}</small></div>
+      <form method="post" action="{{ url_for('delete_contact', contact_id=contact.id) }}"><button class="danger-link" type="submit">Remove</button></form>
+    </div>
+  {% else %}<p class="muted">No contacts added yet.</p>{% endfor %}
+  </div>
+</section>
+{% endblock %}

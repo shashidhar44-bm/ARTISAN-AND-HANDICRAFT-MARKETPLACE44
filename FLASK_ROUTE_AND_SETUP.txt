@@ -1,0 +1,19 @@
+# Add this route inside app.py (before the if __name__ == "__main__": block)
+
+@app.route("/about")
+def about():
+    with get_db() as db:
+        artisan_count = db.execute("SELECT COUNT(*) FROM users").fetchone()[0]
+        product_count = db.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+    return render_template(
+        "about.html",
+        artisan_count=artisan_count,
+        product_count=product_count
+    )
+
+# Also add this link inside the <nav> element in templates/base.html:
+# <a href="{{ url_for('about') }}">About Us</a>
+
+# Add this line inside the <head> element in templates/base.html,
+# after the existing style.css link:
+# <link rel="stylesheet" href="{{ url_for('static', filename='css/about.css') }}">
