@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Product: {{ product.title }} — CraftConnect{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 36px;">
+    <div class="container" style="max-width: 800px;">
+        <div class="dashboard-header">
+            <div>
+                <h2>✏️ Edit Craft: {{ product.title }}</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Update pricing, inventory, descriptions, images, and 3D visualization</p>
+            </div>
+            <div>
+                <a href="{{ url_for('artisan_dashboard') }}" class="btn btn-outline-dark btn-sm">← Back to Dashboard</a>
+            </div>
+        </div>
+
+        <div class="dashboard-content-card">
+            <form action="{{ url_for('artisan_edit_product', product_id=product.id) }}" method="POST" enctype="multipart/form-data">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Product Title *</label>
+                        <input type="text" name="title" class="form-control" value="{{ product.title }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <select name="category_id" class="form-control" required>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {{ 'selected' if product.category_id == cat.id }}>
+                                {{ cat.icon }} {{ cat.name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price in Indian Rupees (₹) *</label>
+                        <input type="number" step="1" name="price" class="form-control" value="{{ product.price }}" required min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Available Stock *</label>
+                        <input type="number" name="stock" class="form-control" value="{{ product.stock }}" required min="0">
+                    </div>
+                </div>
+
+                <!-- Product Photo -->
+                <div class="form-group">
+                    <label>Current Product Image</label>
+                    <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 10px;">
+                        <img src="{{ product.image }}" style="width: 70px; height: 70px; border-radius: var(--radius-sm); object-fit: cover; border: 1px solid var(--sand-border);">
+                        <div style="flex: 1;">
+                            <input type="url" name="image_url" class="form-control" value="{{ product.image }}" placeholder="Image URL">
+                        </div>
+                    </div>
+                    <input type="file" name="image_file" class="form-control" accept="image/*">
+                </div>
+
+                <!-- 3D Visualization Setting -->
+                <div style="background: var(--sand-cream); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--sand-border); margin-bottom: 20px;">
+                    <h4 style="font-size: 1rem; color: var(--wood-dark); margin-bottom: 12px;">🌀 3D Interactive Model Setting</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>3D Geometry Preset</label>
+                            <select name="model_3d" class="form-control">
+                                <option value="artisan_packaging_box" {{ 'selected' if product.model_3d == 'artisan_packaging_box' }}>📦 Reference Botanical Artisan Packaging Box</option>
+                                <option value="vase_terracotta" {{ 'selected' if product.model_3d == 'vase_terracotta' }}>🏺 Pottery / Terracotta Vase</option>
+                                <option value="wooden_box" {{ 'selected' if product.model_3d == 'wooden_box' }}>🪵 Carved Wooden Box</option>
+                                <option value="jewelry_necklace" {{ 'selected' if product.model_3d == 'jewelry_necklace' }}>💍 Kundan Jewellery Medallion</option>
+                                <option value="madhubani_canvas" {{ 'selected' if product.model_3d == 'madhubani_canvas' }}>🎨 Traditional Canvas Painting</option>
+                                <option value="handloom_stole" {{ 'selected' if product.model_3d == 'handloom_stole' }}>🧵 Banarasi Handloom Silk Stole</option>
+                                <option value="bamboo_basket" {{ 'selected' if product.model_3d == 'bamboo_basket' }}>🎍 Assamese Cane & Bamboo Basket</option>
+                                <option value="brass_diya" {{ 'selected' if product.model_3d == 'brass_diya' }}>🪔 Traditional Brass Diya Lamp</option>
+                                <option value="eco_planter" {{ 'selected' if product.model_3d == 'eco_planter' }}>🌿 Eco Terracotta Planter</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Or Upload Custom .glb/.gltf Model</label>
+                            <input type="file" name="model_file" class="form-control" accept=".glb,.gltf">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea name="description" class="form-control" required style="min-height: 120px;">{{ product.description }}</textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Material</label>
+                        <input type="text" name="material" class="form-control" value="{{ product.material or '' }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Dimensions</label>
+                        <input type="text" name="dimensions" class="form-control" value="{{ product.dimensions or '' }}">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Care Instructions</label>
+                    <input type="text" name="care_instructions" class="form-control" value="{{ product.care_instructions or '' }}">
+                </div>
+
+                <div style="display: flex; gap: 14px; justify-content: flex-end; margin-top: 24px;">
+                    <a href="{{ url_for('artisan_dashboard') }}" class="btn btn-outline-dark btn-lg">Cancel</a>
+                    <button type="submit" class="btn btn-primary btn-lg">Save & Update Craft</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}

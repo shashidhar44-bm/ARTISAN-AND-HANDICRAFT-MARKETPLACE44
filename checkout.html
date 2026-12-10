@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout & Payment — CraftConnect{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 36px;">
+    <div class="container">
+        <!-- Header -->
+        <div class="section-header" style="text-align: left; margin-bottom: 32px;">
+            <span class="section-badge">Step 2 of 2</span>
+            <h2 class="section-title">Checkout & Safe Payment</h2>
+            <div class="craft-divider" style="margin-left: 0;"></div>
+        </div>
+
+        <form action="{{ url_for('checkout') }}" method="POST" id="checkoutForm">
+            <div class="cart-layout">
+                <!-- Left: Delivery Address & Payment Selector -->
+                <div>
+                    <!-- Step 1: Delivery Address Selection -->
+                    <div style="background: #fff; border-radius: var(--radius-md); padding: 28px; border: 1px solid var(--sand-border); margin-bottom: 28px; box-shadow: var(--shadow-sm);">
+                        <h3 style="font-family: var(--font-heading); font-size: 1.3rem; color: var(--wood-dark); margin-bottom: 16px;">
+                            1. Select Delivery Address (Contact Details)
+                        </h3>
+
+                        {% if addresses %}
+                        <div style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px;">
+                            {% for addr in addresses %}
+                            <label style="border: 2px solid {{ 'var(--terracotta)' if addr.is_default else 'var(--sand-border)' }}; border-radius: var(--radius-md); padding: 16px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; background: {{ 'var(--terracotta-soft)' if addr.is_default else '#fff' }};">
+                                <input type="radio" name="address_id" value="{{ addr.id }}" {{ 'checked' if loop.first or addr.is_default }} style="margin-top: 4px;">
+                                <div>
+                                    <div style="font-weight: 700; color: var(--wood-dark); font-size: 1rem;">
+                                        {{ addr.full_name }} • {{ addr.phone }}
+                                        {% if addr.is_default %}
+                                        <span class="status-pill delivered" style="margin-left: 8px;">Default</span>
+                                        {% endif %}
+                                    </div>
+                                    <div style="font-size: 0.9rem; color: var(--text-secondary); margin-top: 4px;">
+                                        {{ addr.address_line }}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}
+                                    </div>
+                                </div>
+                            </label>
+                            {% endfor %}
+                        </div>
+
+                        <button type="button" class="btn btn-outline-dark btn-sm" onclick="toggleNewAddressForm()">
+                            ➕ Or Deliver to a New Address
+                        </button>
+                        {% endif %}
+
+                        <!-- New Address Form (Collapsed if saved exist) -->
+                        <div id="newAddressSection" style="display: {{ 'block' if not addresses else 'none' }}; margin-top: 20px; padding-top: 20px; border-top: 1.5px dashed var(--sand-border);">
+                            <input type="hidden" name="use_new_address" id="useNewAddressInput" value="{{ '1' if not addresses else '0' }}">
+                            <h4 style="font-size: 1rem; color: var(--wood-dark); margin-bottom: 14px;">Enter New Shipping Address</h4>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Recipient Full Name *</label>
+                                    <input type="text" name="new_full_name" class="form-control" placeholder="Full Name">
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone Number *</label>
+                                    <input type="tel" name="new_phone" class="form-control" placeholder="+91 98765 43210">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Street Address / House No. *</label>
+                                <input type="text" name="new_address_line" class="form-control" placeholder="Flat, building, street, area">
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>City *</label>
+                                    <input type="text" name="new_city" class="form-control" placeholder="e.g. Bengaluru">
+                                </div>
+                                <div class="form-group">
+                                    <label>State *</label>
+                                    <input type="text" name="new_state" class="form-control" placeholder="e.g. Karnataka">
+                                </div>
+                                <div class="form-group">
+                                    <label>PIN Code *</label>
+                                    <input type="text" name="new_pincode" class="form-control" placeholder="e.g. 560038">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Payment Gateway Sandbox Simulator -->
+                    <div style="background: #fff; border-radius: var(--radius-md); padding: 28px; border: 1px solid var(--sand-border); box-shadow: var(--shadow-sm);">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                            <h3 style="font-family: var(--font-heading); font-size: 1.3rem; color: var(--wood-dark);">
+                                2. Payment Gateway Sandbox
+                            </h3>
+                            <span class="status-pill delivered">🔒 Test Mode Active</span>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 20px;">
+                            Select your preferred test payment method. No actual bank charge will occur; card details are never stored.
+                        </p>
+
+                        <!-- Payment Method Radios -->
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px;">
+                            <label style="border: 2px solid var(--terracotta); border-radius: var(--radius-md); padding: 14px; text-align: center; cursor: pointer; background: var(--terracotta-soft);" id="payCardBox" onclick="selectPaymentTab('Card')">
+                                <input type="radio" name="payment_method" value="Card" checked>
+                                <div style="font-weight: 700; margin-top: 6px;">💳 Card</div>
+                            </label>
+                            <label style="border: 2px solid var(--sand-border); border-radius: var(--radius-md); padding: 14px; text-align: center; cursor: pointer;" id="payUpiBox" onclick="selectPaymentTab('UPI')">
+                                <input type="radio" name="payment_method" value="UPI">
+                                <div style="font-weight: 700; margin-top: 6px;">📱 UPI / QR</div>
+                            </label>
+                            <label style="border: 2px solid var(--sand-border); border-radius: var(--radius-md); padding: 14px; text-align: center; cursor: pointer;" id="payNetBox" onclick="selectPaymentTab('NetBanking')">
+                                <input type="radio" name="payment_method" value="NetBanking">
+                                <div style="font-weight: 700; margin-top: 6px;">🏦 Net Banking</div>
+                            </label>
+                            <label style="border: 2px solid var(--sand-border); border-radius: var(--radius-md); padding: 14px; text-align: center; cursor: pointer;" id="payCodBox" onclick="selectPaymentTab('COD')">
+                                <input type="radio" name="payment_method" value="COD">
+                                <div style="font-weight: 700; margin-top: 6px;">💵 Pay on Delivery</div>
+                            </label>
+                        </div>
+
+                        <!-- Card Simulator Details -->
+                        <div id="cardDetailsBox" style="background: var(--sand-cream); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--sand-border);">
+                            <div class="form-group">
+                                <label>Cardholder Name</label>
+                                <input type="text" class="form-control" value="{{ session.get('full_name', 'Arjun Patel') }}">
+                            </div>
+                            <div class="form-group">
+                                <label>Test Card Number</label>
+                                <input type="text" class="form-control" value="4111 •••• •••• 1111" readonly>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Expires</label>
+                                    <input type="text" class="form-control" value="12/28" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>CVV / CVC</label>
+                                    <input type="text" class="form-control" value="888" readonly>
+                                </div>
+                            </div>
+                            <small style="color: var(--text-muted); font-size: 0.78rem;">✓ Pre-filled simulated test card credentials</small>
+                        </div>
+
+                        <!-- UPI Simulator Details -->
+                        <div id="upiDetailsBox" style="display: none; background: var(--sand-cream); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--sand-border); text-align: center;">
+                            <div style="font-size: 3rem; margin-bottom: 8px;">📲</div>
+                            <strong style="display: block; margin-bottom: 4px;">Instant UPI Simulator</strong>
+                            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 12px;">Simulated VPA: <code>craftconnect@upi</code></p>
+                            <input type="text" class="form-control" value="buyer@okhdfcbank" placeholder="Enter UPI ID" style="max-width: 320px; margin: 0 auto; text-align: center;">
+                        </div>
+
+                        <!-- Delivery Notes -->
+                        <div class="form-group" style="margin-top: 20px;">
+                            <label>Delivery Instructions for Courier (Optional)</label>
+                            <input type="text" name="notes" class="form-control" placeholder="e.g. Ring bell twice, fragile pottery inside">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Order Summary Breakdown -->
+                <div>
+                    <div class="order-summary-card">
+                        <h3 style="font-family: var(--font-heading); font-size: 1.3rem; color: var(--wood-dark); margin-bottom: 16px;">
+                            Items in Order
+                        </h3>
+
+                        <div style="max-height: 280px; overflow-y: auto; margin-bottom: 16px; padding-right: 4px;">
+                            {% for item in cart_items %}
+                            <div style="display: flex; gap: 12px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--sand-border);">
+                                <img src="{{ item.product.image }}" style="width: 52px; height: 52px; border-radius: var(--radius-sm); object-fit: cover;">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 700; font-size: 0.9rem; color: var(--wood-dark);">{{ item.product.title }}</div>
+                                    <div style="font-size: 0.8rem; color: var(--text-muted);">Qty: {{ item.quantity }} × ₹{{ "{:,.0f}".format(item.price) }}</div>
+                                </div>
+                                <div style="font-weight: 800; font-size: 0.95rem; color: var(--wood-dark);">
+                                    ₹{{ "{:,.0f}".format(item.item_total) }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>₹{{ "{:,.2f}".format(subtotal) }}</span>
+                        </div>
+                        {% if discount > 0 %}
+                        <div class="summary-row" style="color: var(--herbal-green); font-weight: 700;">
+                            <span>Discount</span>
+                            <span>- ₹{{ "{:,.2f}".format(discount) }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span>{{ 'FREE' if shipping_fee == 0 else '₹' + "{:,.2f}".format(shipping_fee) }}</span>
+                        </div>
+
+                        <div class="summary-row total">
+                            <span>Amount to Pay</span>
+                            <span style="color: var(--terracotta);">₹{{ "{:,.2f}".format(total) }}</span>
+                        </div>
+
+                        <div style="margin-top: 24px;">
+                            <button type="submit" class="btn btn-primary btn-block btn-lg" id="paySubmitBtn">
+                                🔒 Authorize & Place Order (₹{{ "{:,.0f}".format(total) }})
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+
+<script>
+    function toggleNewAddressForm() {
+        const box = document.getElementById('newAddressSection');
+        const input = document.getElementById('useNewAddressInput');
+        if (box.style.display === 'none') {
+            box.style.display = 'block';
+            input.value = '1';
+        } else {
+            box.style.display = 'none';
+            input.value = '0';
+        }
+    }
+
+    function selectPaymentTab(method) {
+        document.getElementById('cardDetailsBox').style.display = (method === 'Card') ? 'block' : 'none';
+        document.getElementById('upiDetailsBox').style.display = (method === 'UPI') ? 'block' : 'none';
+
+        ['payCardBox', 'payUpiBox', 'payNetBox', 'payCodBox'].forEach(id => {
+            document.getElementById(id).style.background = '#fff';
+            document.getElementById(id).style.borderColor = 'var(--sand-border)';
+        });
+
+        if (method === 'Card') {
+            document.getElementById('payCardBox').style.background = 'var(--terracotta-soft)';
+            document.getElementById('payCardBox').style.borderColor = 'var(--terracotta)';
+        } else if (method === 'UPI') {
+            document.getElementById('payUpiBox').style.background = 'var(--terracotta-soft)';
+            document.getElementById('payUpiBox').style.borderColor = 'var(--terracotta)';
+        } else if (method === 'NetBanking') {
+            document.getElementById('payNetBox').style.background = 'var(--terracotta-soft)';
+            document.getElementById('payNetBox').style.borderColor = 'var(--terracotta)';
+        } else if (method === 'COD') {
+            document.getElementById('payCodBox').style.background = 'var(--terracotta-soft)';
+            document.getElementById('payCodBox').style.borderColor = 'var(--terracotta)';
+        }
+    }
+</script>
+{% endblock %}

@@ -1,60 +1,83 @@
 {% extends "base.html" %}
-{% block title %}About Us — CraftConnect{% endblock %}
+
+{% block title %}About Us — CraftConnect Heritage Marketplace{% endblock %}
+
 {% block content %}
-<section class="about-page">
-  <div class="about-container">
-    <header class="about-heading">
-      <span class="about-badge">Our Sacred Purpose</span>
-      <h1>Preserving Centuries of Living Art</h1>
-      <p>CraftConnect is born from an urgent realization: India’s traditional handicraft knowledge is humanity’s invaluable heritage, but rural artisans often lack fair market access.</p>
-      <div class="about-divider">🪷</div>
-    </header>
-
-    <div class="about-story">
-      <div>
-        <h2>From Potter’s Wheel to Global Consciousness</h2>
-        <p>In village workshops across Rajasthan, Varanasi, Kashmir, Majuli, and Thanjavur, master artisans have carried generational skills for centuries. They know the exact temperature to bake terracotta, the rhythm of pit-looms for pure zari weaves, and the geometry of brass lost-wax casting.</p>
-        <p>Yet for decades, complex middlemen networks squeezed rural makers, leaving young artisans with little incentive to continue ancestral crafts. CraftConnect changes that equation through direct, technology-empowered commerce.</p>
-        <div class="about-stats">
-          <div class="about-stat"><strong>{{ artisan_count }}+</strong><span>Partner Artisans</span></div>
-          <div class="about-stat"><strong>{{ product_count }}+</strong><span>Curated Crafts</span></div>
-          <div class="about-stat"><strong>100%</strong><span>Plastic-Free</span></div>
+<section class="section" style="padding-top: 48px;">
+    <div class="container">
+        <!-- Hero Header -->
+        <div class="section-header">
+            <span class="section-badge">Our Sacred Purpose</span>
+            <h2 class="section-title">Preserving Centuries of Living Art</h2>
+            <p class="section-subtitle">
+                CraftConnect is born from an urgent realization: India’s traditional handicraft knowledge is humanity’s invaluable heritage, but rural artisans often lack fair market access.
+            </p>
+            <div class="craft-divider"><span>🪷</span></div>
         </div>
-      </div>
-      <div class="about-photo">
-        <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=1000&q=80" alt="Traditional Indian pottery and handicraft">
-      </div>
-    </div>
 
-    <section class="about-charter">
-      <header>
-        <span class="about-badge">The CraftConnect Charter</span>
-        <h2>Our Uncompromising Promises</h2>
-        <p>Every transaction on CraftConnect is governed by four ethical pillars.</p>
-      </header>
-      <div class="about-pillars">
-        <article class="about-pillar">
-          <span class="pillar-icon">⚖️</span>
-          <h3>Direct Fair Compensation</h3>
-          <p>No predatory markups. Artisans set their own prices based on skill, labor, and heritage materials.</p>
-        </article>
-        <article class="about-pillar">
-          <span class="pillar-icon">🌀</span>
-          <h3>Digital 3D Archiving</h3>
-          <p>We document traditional crafts into interactive 3D models to preserve physical forms in the digital age.</p>
-        </article>
-        <article class="about-pillar">
-          <span class="pillar-icon">🌿</span>
-          <h3>Ecological Stewardship</h3>
-          <p>Zero non-biodegradable packing material. We use unbleached cotton, jute cords, and recyclable cartons.</p>
-        </article>
-        <article class="about-pillar">
-          <span class="pillar-icon">🤝</span>
-          <h3>Women Weavers Support</h3>
-          <p>Over 60% of our registered artisan cooperatives are women-led self-help groups in rural India.</p>
-        </article>
-      </div>
-    </section>
-  </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-bottom: 70px;">
+            <div>
+                <h3 style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--wood-dark); margin-bottom: 16px;">
+                    From Potter’s Wheel to Global Consciousness
+                </h3>
+                <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 18px;">
+                    In village workshops across Rajasthan, Varanasi, Kashmir, Majuli, and Thanjavur, master artisans have carried generational skills for centuries. They know the exact temperature to bake terracotta, the rhythm of pit-looms for pure zari weaves, and the geometry of brass lost-wax casting.
+                </p>
+                <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 24px;">
+                    Yet for decades, complex middlemen networks squeezed rural makers, leaving young artisans with little incentive to continue ancestral crafts. CraftConnect changes that equation through direct, technology-empowered commerce.
+                </p>
+                <div style="display: flex; gap: 20px;">
+                    <div style="background: #fff; padding: 16px 20px; border-radius: var(--radius-md); border-left: 4px solid var(--terracotta); box-shadow: var(--shadow-sm);">
+                        <strong style="color: var(--wood-dark); font-size: 1.3rem; display: block;">{{ artisan_count }}+</strong>
+                        <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Partner Artisans</span>
+                    </div>
+                    <div style="background: #fff; padding: 16px 20px; border-radius: var(--radius-md); border-left: 4px solid var(--brass-gold); box-shadow: var(--shadow-sm);">
+                        <strong style="color: var(--wood-dark); font-size: 1.3rem; display: block;">{{ product_count }}+</strong>
+                        <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Curated Crafts</span>
+                    </div>
+                    <div style="background: #fff; padding: 16px 20px; border-radius: var(--radius-md); border-left: 4px solid var(--herbal-green); box-shadow: var(--shadow-sm);">
+                        <strong style="color: var(--wood-dark); font-size: 1.3rem; display: block;">100%</strong>
+                        <span style="font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase;">Plastic-Free</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); border: 8px solid #fff;">
+                <img src="https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=800&q=80" alt="Jaipur blue pottery artisan" style="width: 100%; height: 420px; object-fit: cover;">
+            </div>
+        </div>
+
+        <!-- The CraftConnect Fair-Trade Charter -->
+        <div style="background: var(--sand-cream); border: 1px solid var(--sand-border); border-radius: var(--radius-lg); padding: 48px; margin-bottom: 60px;">
+            <div style="text-align: center; max-width: 600px; margin: 0 auto 36px;">
+                <span class="section-badge">The CraftConnect Charter</span>
+                <h3 style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--wood-dark); margin-bottom: 8px;">Our Uncompromising Promises</h3>
+                <p style="color: var(--text-secondary); font-size: 0.95rem;">Every transaction on CraftConnect is governed by four ethical pillars.</p>
+            </div>
+
+            <div class="features-grid">
+                <div style="background: #fff; padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--sand-border);">
+                    <div style="font-size: 2rem; margin-bottom: 12px;">⚖️</div>
+                    <h4 style="font-family: var(--font-heading); font-size: 1.15rem; color: var(--wood-dark); margin-bottom: 8px;">Direct Fair Compensation</h4>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">No predatory markups. Artisans set their own prices based on skill, labor, and heritage materials.</p>
+                </div>
+                <div style="background: #fff; padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--sand-border);">
+                    <div style="font-size: 2rem; margin-bottom: 12px;">🌀</div>
+                    <h4 style="font-family: var(--font-heading); font-size: 1.15rem; color: var(--wood-dark); margin-bottom: 8px;">Digital 3D Archiving</h4>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">We document traditional crafts into interactive 3D models to preserve physical forms in the digital age.</p>
+                </div>
+                <div style="background: #fff; padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--sand-border);">
+                    <div style="font-size: 2rem; margin-bottom: 12px;">🌿</div>
+                    <h4 style="font-family: var(--font-heading); font-size: 1.15rem; color: var(--wood-dark); margin-bottom: 8px;">Ecological Stewardship</h4>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">Zero non-biodegradable packing material. We use unbleached cotton, jute cords, and recyclable cartons.</p>
+                </div>
+                <div style="background: #fff; padding: 24px; border-radius: var(--radius-md); border: 1px solid var(--sand-border);">
+                    <div style="font-size: 2rem; margin-bottom: 12px;">🤝</div>
+                    <h4 style="font-family: var(--font-heading); font-size: 1.15rem; color: var(--wood-dark); margin-bottom: 8px;">Women Weavers Support</h4>
+                    <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">Over 60% of our registered artisan cooperatives are women-led self-help groups in rural India.</p>
+                </div>
+            </div>
+        </div>
+    </div>
 </section>
 {% endblock %}

@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Handicraft Marketplace — CraftConnect{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 36px;">
+    <div class="container">
+        <!-- Breadcrumb & Top Bar -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+            <div class="breadcrumb">
+                <a href="{{ url_for('home') }}">Home</a>
+                <span>/</span>
+                <span>Craft Marketplace</span>
+                {% if selected_category %}
+                    <span>/</span>
+                    <span style="color: var(--terracotta); font-weight: 700;">Filtered Category</span>
+                {% endif %}
+            </div>
+            <div style="font-size: 0.9rem; color: var(--text-muted); font-weight: 600;">
+                Showing {{ products|length }} unique handcrafted creations
+            </div>
+        </div>
+
+        <div class="shop-layout">
+            <!-- Sidebar Filters -->
+            <aside class="shop-sidebar">
+                <div class="sidebar-title">
+                    <h3>Filter Crafts</h3>
+                </div>
+
+                <form action="{{ url_for('shop') }}" method="GET" id="filterForm">
+                    {% if search %}
+                    <input type="hidden" name="search" value="{{ search }}">
+                    {% endif %}
+
+                    <!-- Category Filter -->
+                    <div class="filter-section">
+                        <h4>Heritage Categories</h4>
+                        <div class="category-filter-list">
+                            <a href="{{ url_for('shop', search=search, sort=sort) }}"
+                               class="cat-filter-btn {{ 'active' if not selected_category and not selected_slug }}">
+                                <span>🏷️ All Categories</span>
+                                <span>{{ products|length if not selected_category else 'All' }}</span>
+                            </a>
+                            {% for cat in categories %}
+                            <a href="{{ url_for('shop', category=cat.id, search=search, sort=sort, in_stock=1 if in_stock_only else 0, has_3d=1 if has_3d_only else 0) }}"
+                               class="cat-filter-btn {{ 'active' if selected_category == cat.id or selected_slug == cat.slug }}">
+                                <span>{{ cat.icon }} {{ cat.name }}</span>
+                                <span style="font-size: 0.75rem; background: var(--sand-bg); padding: 2px 7px; border-radius: 99px;">{{ cat.product_count }}</span>
+                            </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="filter-section">
+                        <h4>Price Range (₹)</h4>
+                        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+                            <input type="number" name="min_price" placeholder="Min ₹" class="form-control"
+                                   value="{{ min_price if min_price is not none else '' }}" style="padding: 8px 10px;">
+                            <input type="number" name="max_price" placeholder="Max ₹" class="form-control"
+                                   value="{{ max_price if max_price is not none else '' }}" style="padding: 8px 10px;">
+                        </div>
+                    </div>
+
+                    <!-- Feature Toggles -->
+                    <div class="filter-section">
+                        <h4>Availability & Visuals</h4>
+                        <label style="display: flex; align-items: center; gap: 10px; font-size: 0.88rem; cursor: pointer; margin-bottom: 8px;">
+                            <input type="checkbox" name="in_stock" value="1" {{ 'checked' if in_stock_only }}>
+                            <span>In Stock Only</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 10px; font-size: 0.88rem; cursor: pointer;">
+                            <input type="checkbox" name="has_3d" value="1" {{ 'checked' if has_3d_only }}>
+                            <span>🌀 3D Interactive Available</span>
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-sm" style="margin-bottom: 8px;">
+                        Apply Filters
+                    </button>
+                    <a href="{{ url_for('shop') }}" class="btn btn-outline-dark btn-block btn-sm">
+                        Reset Filters
+                    </a>
+                </form>
+            </aside>
+
+            <!-- Main Catalog Area -->
+            <div>
+                <!-- Topbar with Search & Sorting -->
+                <div class="shop-topbar">
+                    <form action="{{ url_for('shop') }}" method="GET" style="display: flex; gap: 8px; flex: 1; max-width: 400px;">
+                        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                        <input type="text" name="search" placeholder="Search craft name, material..." class="form-control" value="{{ search }}" style="padding: 8px 14px;">
+                        <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+                    </form>
+
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <label style="font-size: 0.88rem; font-weight: 600; color: var(--wood-dark);">Sort By:</label>
+                        <form action="{{ url_for('shop') }}" method="GET" id="sortForm">
+                            {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+                            {% if search %}<input type="hidden" name="search" value="{{ search }}">{% endif %}
+                            {% if in_stock_only %}<input type="hidden" name="in_stock" value="1">{% endif %}
+                            {% if has_3d_only %}<input type="hidden" name="has_3d" value="1">{% endif %}
+                            <select name="sort" class="sort-select" onchange="this.form.submit()">
+                                <option value="newest" {{ 'selected' if sort == 'newest' }}>Newest Arrivals</option>
+                                <option value="price_low" {{ 'selected' if sort == 'price_low' }}>Price: Low to High</option>
+                                <option value="price_high" {{ 'selected' if sort == 'price_high' }}>Price: High to Low</option>
+                                <option value="rating" {{ 'selected' if sort == 'rating' }}>Highest Rated</option>
+                            </select>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Products Grid -->
+                {% if products %}
+                <div class="product-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    {% for product in products %}
+                    <div class="product-card">
+                        <div class="product-img-wrap">
+                            <img src="{{ product.image }}" alt="{{ product.title }}" loading="lazy">
+                            <div class="product-badges">
+                                {% if product.is_featured %}
+                                <span class="badge-featured">★ Featured</span>
+                                {% endif %}
+
+                                {% if product.model_3d or product.custom_glb_path %}
+                                <button type="button" class="badge-3d"
+                                        onclick="open3DModal('{{ product.model_3d }}', '{{ product.custom_glb_path or '' }}', '{{ product.title|escape }}', '{{ product.price }}', '{{ product.artisan_name|escape }}', '{{ product.id }}')"
+                                        title="Click to view in 3D">
+                                    🌀 3D View
+                                </button>
+                                {% endif %}
+                            </div>
+
+                            <form action="{{ url_for('toggle_wishlist', product_id=product.id) }}" method="POST">
+                                <button type="submit" class="btn-wishlist {{ 'active' if product.id in user_wishlist }}" title="Save to Wishlist">
+                                    ❤️
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="product-content">
+                            <div class="product-meta">
+                                <span class="category-name">{{ product.category_name }}</span>
+                                <span>📍 {{ product.artisan_location }}</span>
+                            </div>
+
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                                <h3 class="product-title">{{ product.title }}</h3>
+                            </a>
+
+                            <p class="product-artisan">
+                                by <a href="{{ url_for('artisan_profile', artisan_id=product.artisan_id) }}">{{ product.artisan_name }}</a>
+                            </p>
+
+                            <!-- Rating & Reviews -->
+                            <div style="display: flex; align-items: center; gap: 6px; font-size: 0.82rem; margin-bottom: 8px;">
+                                <span class="stars-gold">
+                                    {% set rating_int = product.avg_rating|round(0, 'floor')|int %}
+                                    {% for i in range(5) %}
+                                        {{ '★' if i < rating_int else '☆' }}
+                                    {% endfor %}
+                                </span>
+                                <span style="font-weight: 700; color: var(--wood-dark);">{{ "%.1f"|format(product.avg_rating) }}</span>
+                                <span style="color: var(--text-muted);">({{ product.review_count }})</span>
+                            </div>
+
+                            <div class="product-stock-status">
+                                {% if product.stock > 5 %}
+                                    <span class="stock-in">✓ In Stock ({{ product.stock }})</span>
+                                {% elif product.stock > 0 %}
+                                    <span class="stock-low">⚠ Only {{ product.stock }} left!</span>
+                                {% else %}
+                                    <span class="stock-out">✕ Out of Stock</span>
+                                {% endif %}
+                            </div>
+
+                            <div class="product-footer">
+                                <div class="product-price">
+                                    ₹{{ "{:,.0f}".format(product.price) }}
+                                </div>
+                                <div class="product-actions">
+                                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline btn-sm">
+                                        Details
+                                    </a>
+                                    {% if product.stock > 0 %}
+                                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                                        <button type="submit" class="btn btn-primary btn-sm">
+                                            🛒 Add
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="background: #fff; padding: 60px 40px; border-radius: var(--radius-md); text-align: center; border: 1px solid var(--sand-border);">
+                    <div style="font-size: 4rem; margin-bottom: 16px;">🔍</div>
+                    <h3 style="font-family: var(--font-heading); font-size: 1.6rem; color: var(--wood-dark); margin-bottom: 8px;">No Handcrafted Items Match Your Search</h3>
+                    <p style="color: var(--text-secondary); max-width: 480px; margin: 0 auto 24px;">Try loosening your price filters, selecting a different handicraft category, or searching for broader terms.</p>
+                    <a href="{{ url_for('shop') }}" class="btn btn-primary">Reset All Filters</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

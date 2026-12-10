@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed — #{{ order.order_number }} — CraftConnect{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 48px;">
+    <div class="container" style="max-width: 860px;">
+        <!-- Confirmation Hero Banner -->
+        <div style="background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--sand-border); box-shadow: var(--shadow-md); padding: 48px; text-align: center; margin-bottom: 32px;">
+            <div style="width: 72px; height: 72px; background: #dcfce7; color: #166534; border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 20px;">
+                ✓
+            </div>
+            <h1 style="font-family: var(--font-heading); font-size: 2.3rem; color: var(--wood-dark); margin-bottom: 8px;">
+                Order Confirmed!
+            </h1>
+            <p style="color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 16px;">
+                Thank you for patronizing Indian handicrafts. Your order <strong>#{{ order.order_number }}</strong> has been verified.
+            </p>
+            <div style="display: inline-block; background: var(--sand-cream); padding: 8px 18px; border-radius: var(--radius-full); border: 1px solid var(--sand-border); font-size: 0.88rem; color: var(--text-muted);">
+                Tracking Number: <strong style="color: var(--wood-dark);">{{ order.tracking_number }}</strong>
+            </div>
+
+            <!-- Delivery Progress Bar -->
+            <div style="margin: 36px 0 20px; display: flex; align-items: center; justify-content: space-between; position: relative;">
+                <div style="position: absolute; top: 18px; left: 10%; right: 10%; height: 4px; background: #e2e8f0; z-index: 1;">
+                    <div style="height: 100%; width: 33%; background: var(--herbal-green);"></div>
+                </div>
+                <div style="position: relative; z-index: 2; text-align: center;">
+                    <div style="width: 36px; height: 36px; border-radius: 99px; background: var(--herbal-green); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-size: 0.9rem;">✓</div>
+                    <small style="font-weight: 700; color: var(--wood-dark);">Order Placed</small>
+                </div>
+                <div style="position: relative; z-index: 2; text-align: center;">
+                    <div style="width: 36px; height: 36px; border-radius: 99px; background: var(--brass-gold); color: #fff; display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-size: 0.9rem;">⚙️</div>
+                    <small style="font-weight: 700; color: var(--wood-dark);">Artisan Workshop</small>
+                </div>
+                <div style="position: relative; z-index: 2; text-align: center;">
+                    <div style="width: 36px; height: 36px; border-radius: 99px; background: #e2e8f0; color: var(--text-muted); display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-size: 0.9rem;">🚚</div>
+                    <small style="color: var(--text-muted);">Shipped</small>
+                </div>
+                <div style="position: relative; z-index: 2; text-align: center;">
+                    <div style="width: 36px; height: 36px; border-radius: 99px; background: #e2e8f0; color: var(--text-muted); display: flex; align-items: center; justify-content: center; margin: 0 auto 6px; font-size: 0.9rem;">🏠</div>
+                    <small style="color: var(--text-muted);">Delivered</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Receipt & Invoice Breakdown Card -->
+        <div style="background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--sand-border); box-shadow: var(--shadow-sm); padding: 36px; margin-bottom: 32px;" id="printableReceipt">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1.5px solid var(--sand-border);">
+                <div>
+                    <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--wood-dark);">CraftConnect Tax Invoice</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Invoice Date: {{ order.created_at[:16] }}</p>
+                </div>
+                <div style="text-align: right;">
+                    <span class="status-pill delivered">{{ order.payment_status }} ({{ order.payment_method }})</span>
+                </div>
+            </div>
+
+            <!-- Shipping Snapshot -->
+            <div style="background: var(--sand-cream); padding: 18px; border-radius: var(--radius-md); border: 1px solid var(--sand-border); margin-bottom: 24px;">
+                <strong style="color: var(--wood-dark); font-size: 0.95rem; display: block; margin-bottom: 4px;">Delivering To:</strong>
+                <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5;">{{ order.shipping_address }}</p>
+            </div>
+
+            <!-- Items List -->
+            <table class="data-table" style="margin-bottom: 24px;">
+                <thead>
+                    <tr>
+                        <th>Handcrafted Item</th>
+                        <th>Artisan</th>
+                        <th style="text-align: center;">Quantity</th>
+                        <th style="text-align: right;">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <img src="{{ item.product_image }}" style="width: 44px; height: 44px; border-radius: var(--radius-sm); object-fit: cover;">
+                                <strong>{{ item.product_title }}</strong>
+                            </div>
+                        </td>
+                        <td>{{ item.artisan_name }}</td>
+                        <td style="text-align: center;">{{ item.quantity }}</td>
+                        <td style="text-align: right; font-weight: 700;">₹{{ "{:,.2f}".format(item.price * item.quantity) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <!-- Totals -->
+            <div style="max-width: 320px; margin-left: auto;">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>₹{{ "{:,.2f}".format(order.subtotal) }}</span>
+                </div>
+                {% if order.discount > 0 %}
+                <div class="summary-row" style="color: var(--herbal-green);">
+                    <span>Discount:</span>
+                    <span>- ₹{{ "{:,.2f}".format(order.discount) }}</span>
+                </div>
+                {% endif %}
+                <div class="summary-row">
+                    <span>Shipping:</span>
+                    <span>{{ 'FREE' if order.shipping_fee == 0 else '₹' + "{:,.2f}".format(order.shipping_fee) }}</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Total Paid:</span>
+                    <span style="color: var(--terracotta);">₹{{ "{:,.2f}".format(order.total) }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div style="display: flex; gap: 16px; justify-content: center;">
+            <button type="button" class="btn btn-outline-dark btn-lg" onclick="window.print()">
+                🖨️ Print Invoice Receipt
+            </button>
+            <a href="{{ url_for('customer_dashboard', tab='orders') }}" class="btn btn-primary btn-lg">
+                View in My Orders →
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

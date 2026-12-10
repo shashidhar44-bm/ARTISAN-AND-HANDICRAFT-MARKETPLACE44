@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Cart — CraftConnect{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 36px;">
+    <div class="container">
+        <!-- Header -->
+        <div class="section-header" style="text-align: left; margin-bottom: 32px;">
+            <span class="section-badge">Your Handcrafted Selections</span>
+            <h2 class="section-title">Shopping Cart ({{ cart_items|length }} item{{ 's' if cart_items|length != 1 }})</h2>
+            <div class="craft-divider" style="margin-left: 0;"></div>
+        </div>
+
+        {% if cart_items %}
+        <div class="cart-layout">
+            <!-- Items Table -->
+            <div>
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Unit Price</th>
+                            <th style="text-align: center;">Quantity</th>
+                            <th style="text-align: right;">Subtotal</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart_items %}
+                        <tr>
+                            <td>
+                                <div class="cart-product-cell">
+                                    <img src="{{ item.product.image }}" class="cart-product-img" alt="{{ item.product.title }}">
+                                    <div>
+                                        <a href="{{ url_for('product_detail', product_id=item.product.id) }}" style="font-weight: 700; color: var(--wood-dark); font-size: 1.05rem;">
+                                            {{ item.product.title }}
+                                        </a>
+                                        <div style="font-size: 0.8rem; color: var(--terracotta); font-weight: 600;">
+                                            {{ item.product.category_name }} • by {{ item.product.artisan_name }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="font-weight: 700;">
+                                ₹{{ "{:,.0f}".format(item.product.price) }}
+                            </td>
+                            <td style="text-align: center;">
+                                <form action="{{ url_for('update_cart', product_id=item.product.id) }}" method="POST" style="display: inline-flex; align-items: center; gap: 6px;">
+                                    <button type="submit" name="quantity" value="{{ item.quantity - 1 }}" class="btn btn-outline btn-sm" style="width: 32px; height: 32px; padding: 0;">-</button>
+                                    <span style="font-weight: 800; min-width: 28px; text-align: center;">{{ item.quantity }}</span>
+                                    <button type="submit" name="quantity" value="{{ item.quantity + 1 }}" class="btn btn-outline btn-sm" style="width: 32px; height: 32px; padding: 0;" {{ 'disabled' if item.quantity >= item.product.stock }}>+</button>
+                                </form>
+                            </td>
+                            <td style="text-align: right; font-weight: 800; font-size: 1.1rem; color: var(--wood-dark);">
+                                ₹{{ "{:,.0f}".format(item.item_total) }}
+                            </td>
+                            <td style="text-align: center;">
+                                <a href="{{ url_for('remove_from_cart', product_id=item.product.id) }}"
+                                   style="color: #dc2626; font-size: 1.2rem;" title="Remove from cart">
+                                    ✕
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px;">
+                    <a href="{{ url_for('shop') }}" class="btn btn-outline-dark btn-sm">
+                        ← Continue Shopping
+                    </a>
+                </div>
+            </div>
+
+            <!-- Order Summary Card -->
+            <div>
+                <div class="order-summary-card">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.3rem; color: var(--wood-dark); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1.5px solid var(--sand-border);">
+                        Order Summary
+                    </h3>
+
+                    <!-- Coupon Code Input -->
+                    <form action="{{ url_for('apply_coupon') }}" method="POST" style="margin-bottom: 20px;">
+                        <div style="display: flex; gap: 8px;">
+                            <input type="text" name="coupon_code" placeholder="Promo code (e.g. CRAFT10)" class="form-control" style="text-transform: uppercase;" value="{{ coupon or '' }}">
+                            {% if coupon %}
+                            <button type="submit" name="coupon_code" value="REMOVE" class="btn btn-danger btn-sm">Remove</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-secondary btn-sm">Apply</button>
+                            {% endif %}
+                        </div>
+                        <small style="color: var(--text-muted); font-size: 0.78rem; display: block; margin-top: 4px;">
+                            Try <code>CRAFT10</code> (10% off) or <code>ARTISAN20</code> (20% off)
+                        </small>
+                    </form>
+
+                    <div class="summary-row">
+                        <span>Items Subtotal</span>
+                        <span>₹{{ "{:,.2f}".format(subtotal) }}</span>
+                    </div>
+
+                    {% if discount > 0 %}
+                    <div class="summary-row" style="color: var(--herbal-green); font-weight: 700;">
+                        <span>Promotional Discount ({{ coupon }})</span>
+                        <span>- ₹{{ "{:,.2f}".format(discount) }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="summary-row">
+                        <span>Standard Delivery</span>
+                        <span>
+                            {% if shipping_fee == 0 %}
+                                <span style="color: var(--herbal-green); font-weight: 700;">FREE (Orders above ₹1,999)</span>
+                            {% else %}
+                                ₹{{ "{:,.2f}".format(shipping_fee) }}
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="summary-row total">
+                        <span>Total Amount</span>
+                        <span style="color: var(--terracotta);">₹{{ "{:,.2f}".format(total) }}</span>
+                    </div>
+
+                    <div style="margin-top: 24px;">
+                        <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block btn-lg">
+                            Proceed to Checkout →
+                        </a>
+                    </div>
+
+                    <div style="margin-top: 18px; font-size: 0.8rem; color: var(--text-muted); text-align: center; line-height: 1.5;">
+                        🛡️ 100% Secure Checkout • Test Payment Sandbox • Direct Artisan Payout
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <!-- Empty Cart Illustration -->
+        <div style="background: #fff; padding: 70px 40px; text-align: center; border-radius: var(--radius-lg); border: 1px solid var(--sand-border); box-shadow: var(--shadow-sm); max-width: 600px; margin: 0 auto;">
+            <div style="font-size: 4.5rem; margin-bottom: 16px;">🛒</div>
+            <h3 style="font-family: var(--font-heading); font-size: 1.8rem; color: var(--wood-dark); margin-bottom: 10px;">Your Cart is Empty</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 28px; line-height: 1.6;">
+                You haven't added any handcrafted treasures to your cart yet. Explore our artisan pottery, woodcraft, and textiles to discover something special.
+            </p>
+            <a href="{{ url_for('shop') }}" class="btn btn-primary btn-lg">
+                Explore Artisan Marketplace
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

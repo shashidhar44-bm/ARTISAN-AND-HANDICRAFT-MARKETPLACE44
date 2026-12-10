@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.title }} — CraftConnect{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 36px;">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <div class="breadcrumb" style="margin-bottom: 24px;">
+            <a href="{{ url_for('home') }}">Home</a>
+            <span>/</span>
+            <a href="{{ url_for('shop') }}">Shop</a>
+            <span>/</span>
+            <a href="{{ url_for('shop', category=product.category_id) }}">{{ product.category_name }}</a>
+            <span>/</span>
+            <span style="color: var(--terracotta); font-weight: 700;">{{ product.title }}</span>
+        </div>
+
+        <div class="product-detail-grid">
+            <!-- Left: Interactive Visualizer (2D & 3D Toggle) -->
+            <div class="product-viewer-box">
+                <!-- Toggle Tabs -->
+                <div class="viewer-toggle-tabs">
+                    <button type="button" class="viewer-tab-btn active" id="tab2DBtn" onclick="switchViewerTab('2d')">
+                        🖼️ 2D High-Res Image
+                    </button>
+                    {% if product.model_3d or product.custom_glb_path %}
+                    <button type="button" class="viewer-tab-btn" id="tab3DBtn" onclick="switchViewerTab('3d')">
+                        🌀 3D Interactive View
+                    </button>
+                    {% endif %}
+                </div>
+
+                <!-- 2D Image View Container -->
+                <div id="view2DContainer" style="position: relative;">
+                    <img src="{{ product.image }}" alt="{{ product.title }}" class="main-image-display" id="mainProductImage">
+                    <div style="position: absolute; bottom: 16px; left: 16px; background: rgba(0,0,0,0.65); color: #fff; padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.78rem;">
+                        Authentic Handcrafted Photography
+                    </div>
+                </div>
+
+                <!-- 3D Interactive View Container -->
+                {% if product.model_3d or product.custom_glb_path %}
+                <div id="view3DContainer" style="display: none; width: 100%; height: 480px; position: relative;">
+                    <div id="inline3dCanvas" style="width: 100%; height: 100%;"></div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right: Product Information & Actions -->
+            <div class="product-detail-info">
+                <span class="category-name" style="font-size: 0.82rem; font-weight: 700; color: var(--terracotta); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;">
+                    {{ product.category_name }}
+                </span>
+                <h1 class="detail-title">{{ product.title }}</h1>
+
+                <!-- Rating & Reviews Summary -->
+                <div class="detail-rating">
+                    <div class="stars-gold" style="font-size: 1.15rem;">
+                        {% set r_val = avg_rating|round(0, 'floor')|int %}
+                        {% for i in range(5) %}
+                            {{ '★' if i < r_val else '☆' }}
+                        {% endfor %}
+                    </div>
+                    <span style="font-weight: 700; color: var(--wood-dark);">{{ "%.1f"|format(avg_rating) }}</span>
+                    <span style="color: var(--text-muted); font-size: 0.88rem;">({{ review_count }} customer review{{ 's' if review_count != 1 }})</span>
+                </div>
+
+                <!-- Price Box -->
+                <div class="detail-price-box">
+                    <div class="detail-price">₹{{ "{:,.0f}".format(product.price) }}</div>
+                    <small style="color: var(--text-muted); font-size: 0.88rem;">Inclusive of all traditional craft taxes</small>
+                </div>
+
+                <!-- Stock / Availability Badge -->
+                <div style="margin-bottom: 20px;">
+                    {% if product.stock > 5 %}
+                        <span class="status-pill delivered">✓ In Stock ({{ product.stock }} pieces available)</span>
+                    {% elif product.stock > 0 %}
+                        <span class="status-pill pending">⚠ Limited Batch — Only {{ product.stock }} left in workshop!</span>
+                    {% else %}
+                        <span class="status-pill cancelled">✕ Currently Sold Out (Next batch in progress)</span>
+                    {% endif %}
+                </div>
+
+                <!-- Artisan Creator Info Card -->
+                <a href="{{ url_for('artisan_profile', artisan_id=product.artisan_uid) }}" class="detail-artisan-card">
+                    <img src="{{ product.artisan_avatar }}" class="detail-artisan-avatar" alt="{{ product.artisan_name }}">
+                    <div>
+                        <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--terracotta); font-weight: 700;">Handcrafted By Master Artisan</div>
+                        <h4 style="font-family: var(--font-heading); font-size: 1.15rem; color: var(--wood-dark); margin: 2px 0;">{{ product.artisan_name }}</h4>
+                        <p style="font-size: 0.82rem; color: var(--text-muted);">📍 {{ product.artisan_location }} • {{ product.craft_specialty }}</p>
+                    </div>
+                </a>
+
+                <!-- Product Description -->
+                <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 24px; font-size: 0.98rem;">
+                    {{ product.description }}
+                </p>
+
+                <!-- Craft Specifications Table -->
+                <table class="detail-specs-table">
+                    <tbody>
+                        <tr>
+                            <td>Material / Medium</td>
+                            <td>{{ product.material or 'Natural indigenous materials' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Dimensions / Size</td>
+                            <td>{{ product.dimensions or 'Handcrafted unique proportions' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Care Instructions</td>
+                            <td>{{ product.care_instructions or 'Handle with gentle care. Dust with soft cotton cloth.' }}</td>
+                        </tr>
+                        <tr>
+                            <td>Packaging</td>
+                            <td>Zero-plastic, 100% biodegradable corrugated & jute packaging</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Add to Cart Form & Wishlist -->
+                <div style="display: flex; gap: 14px; align-items: center; margin-top: 10px;">
+                    {% if product.stock > 0 %}
+                    <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST" style="display: flex; gap: 10px; flex: 1;">
+                        <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}"
+                               class="form-control" style="width: 80px; text-align: center; font-weight: 700;">
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">
+                            🛒 Add to Cart
+                        </button>
+                    </form>
+                    {% else %}
+                    <button class="btn btn-secondary btn-block btn-lg" disabled style="opacity: 0.6; cursor: not-allowed;">
+                        Out of Stock
+                    </button>
+                    {% endif %}
+
+                    <form action="{{ url_for('toggle_wishlist', product_id=product.id) }}" method="POST">
+                        <button type="submit" class="btn btn-outline btn-lg" title="Save to Wishlist">
+                            {{ '❤️ Saved' if is_wishlisted else '🤍 Wishlist' }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews & Rating Section -->
+        <div style="margin-top: 70px;">
+            <div class="section-header" style="text-align: left; margin-bottom: 32px;">
+                <span class="section-badge">Verified Artisan Feedback</span>
+                <h2 class="section-title">Customer Reviews ({{ review_count }})</h2>
+                <div class="craft-divider" style="margin-left: 0;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+                <!-- Review List -->
+                <div>
+                    {% if reviews %}
+                        {% for r in reviews %}
+                        <div style="background: #fff; border: 1px solid var(--sand-border); border-radius: var(--radius-md); padding: 20px; margin-bottom: 16px;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <img src="{{ r.reviewer_avatar }}" style="width: 38px; height: 38px; border-radius: var(--radius-full); object-fit: cover;">
+                                    <div>
+                                        <strong style="color: var(--wood-dark); font-size: 0.95rem;">{{ r.reviewer_name }}</strong>
+                                        <div class="stars-gold" style="font-size: 0.85rem;">
+                                            {% for i in range(r.rating) %}★{% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span style="font-size: 0.78rem; color: var(--text-muted);">{{ r.created_at[:10] }}</span>
+                            </div>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6;">{{ r.comment }}</p>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div style="background: #fff; padding: 40px; border-radius: var(--radius-md); border: 1px solid var(--sand-border); text-align: center;">
+                            <p style="color: var(--text-muted);">No reviews yet for this masterpiece. Be the first to share your experience!</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Add Review Box -->
+                <div style="background: #fff; border: 1px solid var(--sand-border); border-radius: var(--radius-md); padding: 28px;">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.3rem; color: var(--wood-dark); margin-bottom: 14px;">Leave a Craft Review</h3>
+                    {% if session.get('user_id') %}
+                    <form action="{{ url_for('add_review', product_id=product.id) }}" method="POST">
+                        <div class="form-group">
+                            <label>Rating (1 to 5 Stars)</label>
+                            <select name="rating" class="form-control" required>
+                                <option value="5">★★★★★ (5 Stars - Masterpiece Quality)</option>
+                                <option value="4">★★★★☆ (4 Stars - Very Good)</option>
+                                <option value="3">★★★☆☆ (3 Stars - Average)</option>
+                                <option value="2">★★☆☆☆ (2 Stars - Below Expectations)</option>
+                                <option value="1">★☆☆☆☆ (1 Star - Poor)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Your Review & Feedback</label>
+                            <textarea name="comment" class="form-control" placeholder="Describe the texture, finish, packaging, and authentic craftsmanship..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Submit Artisan Review</button>
+                    </form>
+                    {% else %}
+                    <p style="color: var(--text-secondary); margin-bottom: 16px;">Please log in to your customer account to submit a review for this craft.</p>
+                    <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Log In to Review</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Products in same category -->
+        {% if related_products %}
+        <div style="margin-top: 70px;">
+            <div class="section-header" style="text-align: left; margin-bottom: 32px;">
+                <span class="section-badge">More From This Tradition</span>
+                <h2 class="section-title">Related {{ product.category_name }} Crafts</h2>
+                <div class="craft-divider" style="margin-left: 0;"></div>
+            </div>
+
+            <div class="product-grid">
+                {% for rp in related_products %}
+                <div class="product-card">
+                    <div class="product-img-wrap">
+                        <img src="{{ rp.image }}" alt="{{ rp.title }}" loading="lazy">
+                    </div>
+                    <div class="product-content">
+                        <a href="{{ url_for('product_detail', product_id=rp.id) }}">
+                            <h3 class="product-title">{{ rp.title }}</h3>
+                        </a>
+                        <p class="product-artisan">by {{ rp.artisan_name }}</p>
+                        <div class="product-footer">
+                            <span class="product-price">₹{{ "{:,.0f}".format(rp.price) }}</span>
+                            <a href="{{ url_for('product_detail', product_id=rp.id) }}" class="btn btn-outline btn-sm">View</a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let inlineViewer = null;
+
+    function switchViewerTab(tab) {
+        const tab2D = document.getElementById('tab2DBtn');
+        const tab3D = document.getElementById('tab3DBtn');
+        const v2D = document.getElementById('view2DContainer');
+        const v3D = document.getElementById('view3DContainer');
+
+        if (tab === '2d') {
+            tab2D.classList.add('active');
+            if (tab3D) tab3D.classList.remove('active');
+            v2D.style.display = 'block';
+            if (v3D) v3D.style.display = 'none';
+        } else if (tab === '3d') {
+            if (tab3D) tab3D.classList.add('active');
+            tab2D.classList.remove('active');
+            v2D.style.display = 'none';
+            if (v3D) {
+                v3D.style.display = 'block';
+                if (!inlineViewer) {
+                    const canvasBox = document.getElementById('inline3dCanvas');
+                    inlineViewer = Craft3D.mount(canvasBox, {
+                        modelKey: '{{ product.model_3d or "vase_terracotta" }}',
+                        customGlb: '{{ product.custom_glb_path or "" }}',
+                        autoRotate: true
+                    });
+                }
+            }
+        }
+    }
+</script>
+{% endblock %}

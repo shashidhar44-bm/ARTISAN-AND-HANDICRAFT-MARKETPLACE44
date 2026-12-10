@@ -1,0 +1,400 @@
+{% extends "base.html" %}
+
+{% block title %}CraftConnect – Local Artisan and Handcraft Marketplace{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div class="hero-text-content">
+            <div class="hero-badge">
+                <span>🪷</span> Paramparik Kala • Traditional Indian Handicrafts Direct from Master Artisans
+            </div>
+            <h1 class="hero-title">
+                Local Artisan &amp; <span>Handcraft Marketplace</span>
+            </h1>
+            <p class="hero-subtitle">
+                Celebrating India’s timeless folk artistry — connect directly with rural craftspeople from Hubli-Dharwad, Vijaypur, Jaipur, Varanasi, and Majuli. Bring home hand-thrown terracotta matkas, woven bamboo lamps, GI-tagged Kasuti weaves, and traditional rural crafts.
+            </p>
+
+            <!-- Search Bar in Hero -->
+            <form action="{{ url_for('shop') }}" method="GET" class="hero-search-box">
+                <input type="text" name="search" placeholder="Search terracotta vases, Banarasi stoles, carved boxes...">
+                <button type="submit" class="btn btn-primary">
+                    🔍 Find Crafts
+                </button>
+            </form>
+
+            <!-- Quick Category Tags -->
+            <div class="hero-tags">
+                <span class="hero-tag-label">Popular:</span>
+                <a href="{{ url_for('shop', slug='pottery-ceramics') }}" class="hero-tag">🏺 Blue Pottery</a>
+                <a href="{{ url_for('shop', slug='handloom-textiles') }}" class="hero-tag">🧵 Banarasi Silk</a>
+                <a href="{{ url_for('shop', slug='wooden-handicrafts') }}" class="hero-tag">🪵 Sheesham Wood</a>
+                <a href="{{ url_for('shop', slug='handmade-jewellery') }}" class="hero-tag">💍 Kundan Jewels</a>
+                <a href="{{ url_for('shop', slug='home-decorations') }}" class="hero-tag">🪔 Brass Diyas</a>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                <a href="{{ url_for('shop') }}" class="btn btn-primary btn-lg">
+                    🛍️ Explore Products
+                </a>
+                <a href="{{ url_for('artisans') }}" class="btn btn-outline-dark btn-lg">
+                    👨‍🎨 Meet Our Artisans
+                </a>
+            </div>
+        </div>
+
+        <!-- Hero Visual Showcase -->
+        <div class="hero-visual-card">
+            <img src="{{ url_for('static', filename='images/craft_terracotta_pots.jpg') }}"
+                 alt="Traditional hand-thrown terracotta matka pots"
+                 class="hero-visual-img">
+            <div class="hero-floating-badge">
+                <div class="hero-floating-icon">🏺</div>
+                <div>
+                    <h4 style="font-family: var(--font-heading); font-size: 1.05rem; color: var(--wood-dark); margin-bottom: 2px;">
+                        Traditional Hand-Thrown Terracotta Matka Pots
+                    </h4>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">
+                        By Pavan Channagoud • Shetterlayout, Hubli Dharwad • 3D View Available
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Ribbon -->
+<div class="stats-ribbon">
+    <div class="container stats-grid">
+        <div class="stat-item">
+            <h3>500+</h3>
+            <p>Verified Rural Artisans</p>
+        </div>
+        <div class="stat-item">
+            <h3>100%</h3>
+            <p>Authentic GI & Handmade</p>
+        </div>
+        <div class="stat-item">
+            <h3>₹1.4 Cr+</h3>
+            <p>Direct Artisan Earnings</p>
+        </div>
+        <div class="stat-item">
+            <h3>28 States</h3>
+            <p>Heritage Craft Traditions</p>
+        </div>
+    </div>
+</div>
+
+<!-- Handicraft Categories Section -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Heritage Disciplines</span>
+            <h2 class="section-title">Explore Handicraft Categories</h2>
+            <p class="section-subtitle">
+                From clay pottery thrown on ancient wheels to pure zari looms, delve into India's 8 most celebrated handicraft traditions.
+            </p>
+            <div class="craft-divider"><span>🪷</span></div>
+        </div>
+
+        <div class="category-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('shop', category=cat.id) }}" class="category-card">
+                <div class="cat-icon">{{ cat.icon }}</div>
+                <h3>{{ cat.name }}</h3>
+                <p>{{ cat.description }}</p>
+                <span class="cat-count">{{ cat.product_count }} Handcrafted Items</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products Section with 3D Preview -->
+<section class="section" style="background: var(--sand-cream); border-top: 1px solid var(--sand-border); border-bottom: 1px solid var(--sand-border);">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Masterpiece Collection</span>
+            <h2 class="section-title">Featured Artisan Creations</h2>
+            <p class="section-subtitle">
+                Curated handmade crafts with optional 360° interactive 3D visualizations. Rotate, inspect textures, and experience true craftsmanship before ordering.
+            </p>
+            <div class="craft-divider"><span>🪷</span></div>
+        </div>
+
+        <div class="product-grid">
+            {% for product in featured_products %}
+            <div class="product-card">
+                <div class="product-img-wrap">
+                    <img src="{{ product.image }}" alt="{{ product.title }}" loading="lazy">
+                    
+                    <div class="product-badges">
+                        {% if product.is_featured %}
+                        <span class="badge-featured">★ Featured</span>
+                        {% endif %}
+
+                        {% if product.model_3d or product.custom_glb_path %}
+                        <button type="button" class="badge-3d"
+                                onclick="open3DModal('{{ product.model_3d }}', '{{ product.custom_glb_path or '' }}', '{{ product.title|escape }}', '{{ product.price }}', '{{ product.artisan_name|escape }}', '{{ product.id }}')"
+                                title="Click to view in 3D">
+                            🌀 3D View
+                        </button>
+                        {% endif %}
+                    </div>
+
+                    <!-- Wishlist button -->
+                    <form action="{{ url_for('toggle_wishlist', product_id=product.id) }}" method="POST">
+                        <button type="submit" class="btn-wishlist" title="Save to Wishlist">
+                            ❤️
+                        </button>
+                    </form>
+                </div>
+
+                <div class="product-content">
+                    <div class="product-meta">
+                        <span class="category-name">{{ product.category_name }}</span>
+                        <span>📍 {{ product.artisan_location }}</span>
+                    </div>
+
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}">
+                        <h3 class="product-title">{{ product.title }}</h3>
+                    </a>
+
+                    <p class="product-artisan">
+                        by <a href="{{ url_for('artisan_profile', artisan_id=product.artisan_id) }}">{{ product.artisan_name }}</a>
+                    </p>
+
+                    <div class="product-stock-status">
+                        {% if product.stock > 5 %}
+                            <span class="stock-in">✓ In Stock ({{ product.stock }})</span>
+                        {% elif product.stock > 0 %}
+                            <span class="stock-low">⚠ Only {{ product.stock }} left!</span>
+                        {% else %}
+                            <span class="stock-out">✕ Out of Stock</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="product-footer">
+                        <div class="product-price">
+                            ₹{{ "{:,.0f}".format(product.price) }}
+                        </div>
+                        <div class="product-actions">
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline btn-sm">
+                                Details
+                            </a>
+                            {% if product.stock > 0 %}
+                            <form action="{{ url_for('add_to_cart', product_id=product.id) }}" method="POST">
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    🛒 Add
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin-top: 48px;">
+            <a href="{{ url_for('shop') }}" class="btn btn-primary btn-lg">
+                View All {{ stats.products }} Handcrafted Items →
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Popular Artisans Section -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">The Hands Behind The Heritage</span>
+            <h2 class="section-title">Popular Master Artisans</h2>
+            <p class="section-subtitle">
+                Meet the master craftsmen and women who breathe life into clay, wood, silk, and metal with generations of unbroken discipline.
+            </p>
+            <div class="craft-divider"><span>🪷</span></div>
+        </div>
+
+        <div class="artisan-grid">
+            {% for art in artisans %}
+            <div class="artisan-card">
+                <div class="artisan-avatar-wrap">
+                    <img src="{{ art.avatar }}" alt="{{ art.full_name }}">
+                </div>
+                <h3>{{ art.full_name }}</h3>
+                <p class="artisan-specialty">{{ art.craft_specialty or 'Master Artisan' }}</p>
+                <p class="artisan-bio">{{ art.bio }}</p>
+                <div class="artisan-contact-box">
+                    <span>📍 {{ art.workshop_address or art.location }}</span>
+                    {% if art.phone %}<span>📞 {{ art.phone }}</span>{% endif %}
+                    {% if art.email %}<span>✉️ {{ art.email }}</span>{% endif %}
+                </div>
+                <div style="margin-top: auto; width: 100%;">
+                    <a href="{{ url_for('artisan_profile', artisan_id=art.id) }}" class="btn btn-outline-dark btn-sm btn-block">
+                        View Workshop ({{ art.product_count }} crafts)
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{{ url_for('artisans') }}" class="btn btn-outline btn-sm">
+                Explore All {{ stats.artisans }} Artisans Across India →
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- About Our Marketplace Section -->
+<section class="section why-craftconnect">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Ethical Craft Commerce</span>
+            <h2 class="section-title">About Our Marketplace</h2>
+            <p class="section-subtitle">
+                CraftConnect is built on transparency, fair wages, and cultural preservation. Here is why conscious patrons and collectors choose us.
+            </p>
+            <div class="craft-divider"><span>🪷</span></div>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-box">
+                <div class="feature-icon">🤝</div>
+                <h4>Fair-Trade Direct Earnings</h4>
+                <p>By eliminating greedy middlemen, up to 88% of your payment flows directly into the artisan family bank accounts and local cooperative funds.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">🌀</div>
+                <h4>Interactive 3D Visualizer</h4>
+                <p>Inspect authentic textures, bevels, and proportions in real-time 3D rotation before purchasing, bridging physical handicraft with cutting-edge tech.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">🌿</div>
+                <h4>Zero-Plastic Packaging</h4>
+                <p>Every parcel is packed in biodegradable corrugated cardboard, handmade paper wrapping, and dried jute fibers directly from craft clusters.</p>
+            </div>
+            <div class="feature-box">
+                <div class="feature-icon">📜</div>
+                <h4>GI Tagged Authenticity</h4>
+                <p>Each craft is accompanied by a certificate of origin detailing the artisan's name, village cluster, materials, and traditional techniques.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Artisan Packaging Showcase (Inspired by Reference Design) -->
+<section class="section" style="background: linear-gradient(135deg, #c57d56, #a85635); color: #fff; padding: 80px 0;">
+    <div class="container">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;">
+            <div style="border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 20px 50px rgba(40, 15, 5, 0.4); border: 8px solid rgba(255, 255, 255, 0.2); position: relative;">
+                <img src="{{ url_for('static', filename='images/artisan_packaging_ref.jpg') }}" alt="Artisanal Honeycomb Packaging" style="width: 100%; height: 460px; object-fit: cover;">
+                <div style="position: absolute; bottom: 20px; left: 20px; right: 20px; background: rgba(30, 15, 10, 0.85); backdrop-filter: blur(8px); padding: 14px 20px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(255, 255, 255, 0.2);">
+                    <div>
+                        <span style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--brass-gold); font-weight: 700; display: block;">Signature Packaging Edition</span>
+                        <strong style="color: #fff; font-size: 0.95rem;">Pure Beeswax Botanical Candle Box</strong>
+                    </div>
+                    <button type="button" class="btn btn-accent btn-sm"
+                            onclick="open3DModal('artisan_packaging_box', '', 'Pure Forest Beeswax Artisanal Botanical Candle', 1650, 'Ananya Mukherjee', {{ candle_product_id or 16 }})">
+                        🌀 View in 3D
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <span class="section-badge" style="color: var(--brass-light);">Boutique Presentation</span>
+                <h2 style="font-family: var(--font-heading); font-size: 2.5rem; color: #fff; margin-bottom: 16px; line-height: 1.2;">
+                    The Art of Sustainable Packaging
+                </h2>
+                <p style="color: rgba(255, 255, 255, 0.9); line-height: 1.8; font-size: 1.05rem; margin-bottom: 24px;">
+                    Every handcrafted treasure deserves a vessel worthy of its soul. Our signature small-batch items arrive in FSC-certified unbleached cardstock adorned with custom terracotta linocut honeycomb engravings, delicate poppy botanicals, and artisanal verification stamps.
+                </p>
+
+                <!-- Typographic Badges inspired by reference packaging -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px;">
+                    <div style="border: 1px solid rgba(255, 255, 255, 0.3); border-radius: var(--radius-sm); padding: 10px 14px; background: rgba(0,0,0,0.12);">
+                        <strong style="font-size: 0.85rem; color: var(--brass-light); display: block;">PARABEN & PHTHALATE FREE</strong>
+                        <small style="color: rgba(255, 255, 255, 0.8);">100% Non-toxic formulation</small>
+                    </div>
+                    <div style="border: 1px solid rgba(255, 255, 255, 0.3); border-radius: var(--radius-sm); padding: 10px 14px; background: rgba(0,0,0,0.12);">
+                        <strong style="font-size: 0.85rem; color: var(--brass-light); display: block;">60 HOURS BURN TIME</strong>
+                        <small style="color: rgba(255, 255, 255, 0.8);">Slow-burning forest beeswax</small>
+                    </div>
+                    <div style="border: 1px solid rgba(255, 255, 255, 0.3); border-radius: var(--radius-sm); padding: 10px 14px; background: rgba(0,0,0,0.12);">
+                        <strong style="font-size: 0.85rem; color: var(--brass-light); display: block;">FSC WOODEN WICKS</strong>
+                        <small style="color: rgba(255, 255, 255, 0.8);">Crackling natural sound</small>
+                    </div>
+                    <div style="border: 1px solid rgba(255, 255, 255, 0.3); border-radius: var(--radius-sm); padding: 10px 14px; background: rgba(0,0,0,0.12);">
+                        <strong style="font-size: 0.85rem; color: var(--brass-light); display: block;">SMALL BATCH HAND-POURED</strong>
+                        <small style="color: rgba(255, 255, 255, 0.8);">Crafted by Ananya Mukherjee</small>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+                    <button type="button" class="btn btn-accent btn-lg"
+                            onclick="open3DModal('artisan_packaging_box', '', 'Pure Forest Beeswax Artisanal Botanical Candle', 1650, 'Ananya Mukherjee', {{ candle_product_id or 16 }})">
+                        🌀 Interactive 3D Box Inspection
+                    </button>
+                    <a href="{{ url_for('shop', slug='eco-friendly-crafts') }}" class="btn btn-outline-dark btn-lg" style="color: #fff; border-color: rgba(255,255,255,0.6);">
+                        Shop Eco-Friendly Crafts →
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Customer Testimonials -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <span class="section-badge">Patron Experiences</span>
+            <h2 class="section-title">Words From Art Lovers</h2>
+            <p class="section-subtitle">
+                Hear what customers across India and abroad say about their CraftConnect treasures.
+            </p>
+            <div class="craft-divider"><span>🪷</span></div>
+        </div>
+
+        <div class="testimonials-grid">
+            {% for t in testimonials %}
+            <div class="testimonial-card">
+                <div class="testimonial-stars">
+                    {% for i in range(t.rating) %}★{% endfor %}
+                </div>
+                <p class="testimonial-comment">"{{ t.comment }}"</p>
+                <div class="testimonial-author">
+                    <img src="{{ t.reviewer_avatar }}" class="testimonial-avatar" alt="{{ t.reviewer_name }}">
+                    <div>
+                        <div class="testimonial-name">{{ t.reviewer_name }}</div>
+                        <div class="testimonial-product">Purchased: {{ t.product_title }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Artisan Onboarding Banner -->
+<div class="container">
+    <div class="cta-banner">
+        <div class="cta-text">
+            <h2>Are You an Artisan or Rural Maker?</h2>
+            <p>Join CraftConnect to sell directly to art connoisseurs worldwide. Get your own dedicated workshop page, 3D product previews, transparent payouts, and logistics assistance.</p>
+        </div>
+        <div style="display: flex; gap: 14px;">
+            <a href="{{ url_for('register') }}?role=artisan" class="btn btn-accent btn-lg">
+                👨‍🎨 Register as Artisan
+            </a>
+            <a href="{{ url_for('about') }}" class="btn btn-outline-dark btn-lg" style="color: #fff; border-color: rgba(255,255,255,0.4);">
+                Learn More
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

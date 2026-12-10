@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist — CraftConnect{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 36px;">
+    <div class="container">
+        <div class="section-header" style="text-align: left; margin-bottom: 32px;">
+            <span class="section-badge">Saved Treasures</span>
+            <h2 class="section-title">My Wishlist ({{ items|length }})</h2>
+            <div class="craft-divider" style="margin-left: 0;"></div>
+        </div>
+
+        {% if items %}
+        <div class="product-grid">
+            {% for item in items %}
+            <div class="product-card">
+                <div class="product-img-wrap">
+                    <img src="{{ item.image }}" alt="{{ item.title }}" loading="lazy">
+                    <form action="{{ url_for('toggle_wishlist', product_id=item.id) }}" method="POST">
+                        <button type="submit" class="btn-wishlist active" title="Remove from Wishlist">
+                            ❤️
+                        </button>
+                    </form>
+                </div>
+                <div class="product-content">
+                    <span class="product-category" style="font-size: 0.78rem; color: var(--terracotta); font-weight: 700;">{{ item.category_name }}</span>
+                    <a href="{{ url_for('product_detail', product_id=item.id) }}">
+                        <h3 class="product-title">{{ item.title }}</h3>
+                    </a>
+                    <p class="product-artisan">by {{ item.artisan_name }}</p>
+                    <div class="product-footer">
+                        <span class="product-price">₹{{ "{:,.0f}".format(item.price) }}</span>
+                        <div style="display: flex; gap: 8px;">
+                            {% if item.stock > 0 %}
+                            <form action="{{ url_for('add_to_cart', product_id=item.id) }}" method="POST">
+                                <button type="submit" class="btn btn-primary btn-sm">Move to Cart</button>
+                            </form>
+                            {% else %}
+                            <span style="color: #dc2626; font-size: 0.8rem; font-weight: 700;">Sold Out</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="background: #fff; padding: 60px 40px; text-align: center; border-radius: var(--radius-md); border: 1px solid var(--sand-border);">
+            <div style="font-size: 4rem; margin-bottom: 16px;">🤍</div>
+            <h3 style="font-family: var(--font-heading); font-size: 1.6rem; color: var(--wood-dark); margin-bottom: 8px;">Your Wishlist is Empty</h3>
+            <p style="color: var(--text-secondary); max-width: 440px; margin: 0 auto 24px;">Explore our handcrafted creations and click the heart icon on any piece you love to save it here.</p>
+            <a href="{{ url_for('shop') }}" class="btn btn-primary">Discover Handicrafts</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

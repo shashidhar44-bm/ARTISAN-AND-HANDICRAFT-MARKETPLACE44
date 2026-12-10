@@ -1,0 +1,267 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard — CraftConnect{% endblock %}
+
+{% block content %}
+<section class="section" style="padding-top: 36px;">
+    <div class="container">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div>
+                <h2>Namaste, {{ user.full_name }}</h2>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Customer Account • Member since {{ user.created_at[:10] }}</p>
+            </div>
+            <div>
+                <a href="{{ url_for('shop') }}" class="btn btn-primary btn-sm">🛍️ Explore Crafts</a>
+            </div>
+        </div>
+
+        <div class="dashboard-layout">
+            <!-- Sidebar Navigation -->
+            <aside class="dashboard-sidebar">
+                <a href="{{ url_for('customer_dashboard', tab='orders') }}"
+                   class="dashboard-nav-item {{ 'active' if active_tab == 'orders' }}">
+                    <span>📦</span> My Orders ({{ orders|length }})
+                </a>
+                <a href="{{ url_for('customer_dashboard', tab='wishlist') }}"
+                   class="dashboard-nav-item {{ 'active' if active_tab == 'wishlist' }}">
+                    <span>❤️</span> Wishlist ({{ wishlist_items|length }})
+                </a>
+                <a href="{{ url_for('customer_dashboard', tab='addresses') }}"
+                   class="dashboard-nav-item {{ 'active' if active_tab == 'addresses' }}">
+                    <span>📍</span> Saved Addresses ({{ addresses|length }})
+                </a>
+                <a href="{{ url_for('customer_dashboard', tab='profile') }}"
+                   class="dashboard-nav-item {{ 'active' if active_tab == 'profile' }}">
+                    <span>⚙️</span> Profile Settings
+                </a>
+                <hr style="border: none; border-top: 1px solid var(--sand-border); margin: 12px 0;">
+                <a href="{{ url_for('logout') }}" class="dashboard-nav-item" style="color: #dc2626;">
+                    <span>🚪</span> Logout
+                </a>
+            </aside>
+
+            <!-- Main Tab Content Area -->
+            <div class="dashboard-content-card">
+                <!-- TAB 1: Orders -->
+                {% if active_tab == 'orders' %}
+                <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--wood-dark); margin-bottom: 20px;">
+                    Order History & Live Tracking
+                </h3>
+
+                {% if orders %}
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Total Amount</th>
+                            <th>Payment</th>
+                            <th>Delivery Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ord in orders %}
+                        <tr>
+                            <td><strong>{{ ord.order_number }}</strong></td>
+                            <td style="color: var(--text-muted);">{{ ord.created_at[:10] }}</td>
+                            <td style="font-weight: 800; color: var(--wood-dark);">₹{{ "{:,.0f}".format(ord.total) }}</td>
+                            <td>{{ ord.payment_method }} ({{ ord.payment_status }})</td>
+                            <td>
+                                <span class="status-pill {{ ord.status|lower }}">
+                                    {{ ord.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('order_confirmation', order_id=ord.id) }}" class="btn btn-outline-dark btn-sm">
+                                    Invoice Receipt
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div style="text-align: center; padding: 48px;">
+                    <div style="font-size: 3rem; margin-bottom: 12px;">📦</div>
+                    <h4>No Orders Yet</h4>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">Discover authentic handcrafted creations and place your first order today.</p>
+                    <a href="{{ url_for('shop') }}" class="btn btn-primary btn-sm">Explore Marketplace</a>
+                </div>
+                {% endif %}
+
+                <!-- TAB 2: Wishlist -->
+                {% elif active_tab == 'wishlist' %}
+                <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--wood-dark); margin-bottom: 20px;">
+                    My Saved Crafts
+                </h3>
+                {% if wishlist_items %}
+                <div class="product-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    {% for item in wishlist_items %}
+                    <div class="product-card">
+                        <div class="product-img-wrap" style="height: 180px;">
+                            <img src="{{ item.image }}" alt="{{ item.title }}">
+                        </div>
+                        <div class="product-content">
+                            <span style="font-size: 0.75rem; color: var(--terracotta); font-weight: 700;">{{ item.category_name }}</span>
+                            <a href="{{ url_for('product_detail', product_id=item.id) }}">
+                                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">{{ item.title }}</h4>
+                            </a>
+                            <div class="product-footer">
+                                <span class="product-price" style="font-size: 1.1rem;">₹{{ "{:,.0f}".format(item.price) }}</span>
+                                <div style="display: flex; gap: 6px;">
+                                    {% if item.stock > 0 %}
+                                    <form action="{{ url_for('add_to_cart', product_id=item.id) }}" method="POST">
+                                        <button type="submit" class="btn btn-primary btn-sm">🛒 Add</button>
+                                    </form>
+                                    {% endif %}
+                                    <form action="{{ url_for('toggle_wishlist', product_id=item.id) }}" method="POST">
+                                        <button type="submit" class="btn btn-outline btn-sm" title="Remove">✕</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div style="text-align: center; padding: 48px;">
+                    <div style="font-size: 3rem; margin-bottom: 12px;">🤍</div>
+                    <h4>Your Wishlist is Empty</h4>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">Click the heart icon on any craft to save it for later.</p>
+                    <a href="{{ url_for('shop') }}" class="btn btn-primary btn-sm">Browse Crafts</a>
+                </div>
+                {% endif %}
+
+                <!-- TAB 3: Saved Addresses (Contact Management) -->
+                {% elif active_tab == 'addresses' %}
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px;">
+                    <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--wood-dark);">
+                        Saved Addresses (Contact Management)
+                    </h3>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('newAddressModal').style.display='flex'">
+                        ➕ Add New Address
+                    </button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    {% for addr in addresses %}
+                    <div style="border: 2px solid {{ 'var(--terracotta)' if addr.is_default else 'var(--sand-border)' }}; border-radius: var(--radius-md); padding: 20px; background: {{ 'var(--terracotta-soft)' if addr.is_default else '#fff' }}; position: relative;">
+                        {% if addr.is_default %}
+                        <span class="status-pill delivered" style="position: absolute; top: 16px; right: 16px;">Default</span>
+                        {% endif %}
+                        <h4 style="font-size: 1.05rem; color: var(--wood-dark); margin-bottom: 4px;">{{ addr.full_name }}</h4>
+                        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">📞 {{ addr.phone }}</p>
+                        <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px;">
+                            {{ addr.address_line }}, {{ addr.city }}, {{ addr.state }} - <strong>{{ addr.pincode }}</strong>
+                        </p>
+
+                        <div style="display: flex; gap: 8px;">
+                            {% if not addr.is_default %}
+                            <form action="{{ url_for('set_default_address', address_id=addr.id) }}" method="POST">
+                                <button type="submit" class="btn btn-outline-dark btn-sm">Set Default</button>
+                            </form>
+                            {% endif %}
+                            <form action="{{ url_for('delete_address', address_id=addr.id) }}" method="POST" onsubmit="return confirm('Remove this address?');">
+                                <button type="submit" class="btn btn-outline btn-sm" style="color: #dc2626; border-color: #dc2626;">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- TAB 4: Profile Settings -->
+                {% elif active_tab == 'profile' %}
+                <h3 style="font-family: var(--font-heading); font-size: 1.4rem; color: var(--wood-dark); margin-bottom: 20px;">
+                    Edit Profile Details
+                </h3>
+
+                <form action="{{ url_for('update_customer_profile') }}" method="POST" style="max-width: 600px;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" name="full_name" class="form-control" value="{{ user.full_name }}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" name="phone" class="form-control" value="{{ user.phone or '' }}" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" class="form-control" value="{{ user.email }}" readonly style="background: var(--sand-bg); color: var(--text-muted);">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Location (City, State)</label>
+                        <input type="text" name="location" class="form-control" value="{{ user.location or '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Avatar Photo URL</label>
+                        <input type="url" name="avatar" class="form-control" value="{{ user.avatar }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Short Bio</label>
+                        <textarea name="bio" class="form-control">{{ user.bio or '' }}</textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">Save Profile Changes</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Add Address Modal -->
+<div class="modal-backdrop" id="newAddressModal">
+    <div class="modal-content" style="max-width: 540px;">
+        <div class="modal-header">
+            <h3>Add New Contact Address</h3>
+            <button type="button" class="modal-close" onclick="document.getElementById('newAddressModal').style.display='none'">×</button>
+        </div>
+        <form action="{{ url_for('add_address') }}" method="POST" style="padding: 24px;">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Recipient Name *</label>
+                    <input type="text" name="full_name" class="form-control" required placeholder="Full Name">
+                </div>
+                <div class="form-group">
+                    <label>Phone Number *</label>
+                    <input type="tel" name="phone" class="form-control" required placeholder="+91 98765 43210">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Street Address *</label>
+                <input type="text" name="address_line" class="form-control" required placeholder="House/Flat number, Street, Area">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>City *</label>
+                    <input type="text" name="city" class="form-control" required placeholder="e.g. Jaipur">
+                </div>
+                <div class="form-group">
+                    <label>State *</label>
+                    <input type="text" name="state" class="form-control" required placeholder="e.g. Rajasthan">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>PIN Code *</label>
+                <input type="text" name="pincode" class="form-control" required placeholder="e.g. 302001">
+            </div>
+            <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 20px; cursor: pointer;">
+                <input type="checkbox" name="is_default" value="1">
+                <span style="font-size: 0.9rem;">Set as default delivery address</span>
+            </label>
+            <div style="display: flex; justify-content: flex-end; gap: 12px;">
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="document.getElementById('newAddressModal').style.display='none'">Cancel</button>
+                <button type="submit" class="btn btn-primary btn-sm">Save Address</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
